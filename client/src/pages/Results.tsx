@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { jobsAPI } from '@/api/jobs';
 import type { Job } from '@/api/jobs';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { FileDown, Trash2, ExternalLink, Loader2 } from 'lucide-react';
 
 export default function Results() {
@@ -108,17 +108,20 @@ export default function Results() {
                 <tr>
                   <th className="px-4 py-3 text-left text-sm font-medium">Company</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Position</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Phone Number</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Email</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Category</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Posting Date</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Posted On</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Data Scraped On</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Location</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Post Web Link</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Description</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Source</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Website</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Salary</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Job Type</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Phone Number</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Job Link</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Description</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Website</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Job Scraping Date</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium">Source</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">JobPost Ad ID</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Colleague-User ID</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -132,12 +135,12 @@ export default function Results() {
                   >
                     <td className="px-4 py-3 text-sm">{job.company || 'N/A'}</td>
                     <td className="px-4 py-3 text-sm font-medium">{job.position || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.phone_number || 'Not provided'}</td>
+                    <td className="px-4 py-3 text-sm">{job.email || 'Not provided'}</td>
                     <td className="px-4 py-3 text-sm">{job.category || 'N/A'}</td>
                     <td className="px-4 py-3 text-sm">{job.posting_date || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.scraping_date || 'N/A'}</td>
                     <td className="px-4 py-3 text-sm">{job.location || 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">{job.salary || 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">{job.job_type || 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">{job.phone_number || 'Not provided'}</td>
                     <td className="px-4 py-3 text-sm">
                       {job.job_link ? (
                         <a
@@ -157,6 +160,7 @@ export default function Results() {
                         {job.description ? job.description.substring(0, 100) + '...' : 'N/A'}
                       </div>
                     </td>
+                    <td className="px-4 py-3 text-sm">{job.source || 'N/A'}</td>
                     <td className="px-4 py-3 text-sm">
                       {job.website ? (
                         <a
@@ -171,8 +175,10 @@ export default function Results() {
                         'N/A'
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm">{job.scraping_date || 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">{job.source || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.salary || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.job_type || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.jobpost_ad_id || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.colleague_user_id || 'N/A'}</td>
                   </motion.tr>
                 ))}
               </tbody>

@@ -16,7 +16,7 @@ app.secret_key = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-prod
 # Configure CORS for cross-origin requests
 CORS(app, 
      supports_credentials=True,
-     origins=['http://localhost:5000', 'https://*.replit.dev', 'https://*.repl.co'],
+     origins=['http://localhost:5000', 'http://127.0.0.1:5000', 'https://*.replit.dev', 'https://*.repl.co'],
      allow_headers=['Content-Type', 'Authorization'],
      expose_headers=['Content-Type'],
      methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
@@ -205,22 +205,22 @@ def parse_kosovajob_detail(job_url, session_req, base_url):
         colleague_id = m.group(0) if m else profile_link['href']
 
     job_data = {
-        "Company": company or '',
-        "Position": title or '',
-        "Phone Number": phone_match.group(0) if phone_match else '',
-        "Email": email_match.group(0) if email_match else '',
-        "Category [ in Jobsite ]": category,
-        "Posted On": posted_on,
-        "Data Scraped On": datetime.utcnow().strftime('%Y-%m-%d'),
-        "Location": location,
-        "Post Web Link": job_url,
-        "Job Description": desc,
-        "Source - Jobsite": "KosovaJob",
-        "Website": base_url,
-        "Salary": salary_match.group(0) if salary_match else '',
-        "Job Type": job_type_match.group(0).title() if job_type_match else '',
-        "JobPost Ad ID": jobpost_id.group(0) if jobpost_id else '',
-        "Colleague-User ID": colleague_id or ''
+        "company": company or '',
+        "position": title or '',
+        "phone_number": phone_match.group(0) if phone_match else '',
+        "email": email_match.group(0) if email_match else '',
+        "category": category,
+        "posting_date": posted_on,
+        "scraping_date": datetime.utcnow().strftime('%Y-%m-%d'),
+        "location": location,
+        "job_link": job_url,
+        "description": desc,
+        "source": "KosovaJob",
+        "website": base_url,
+        "salary": salary_match.group(0) if salary_match else '',
+        "job_type": job_type_match.group(0).title() if job_type_match else '',
+        "jobpost_ad_id": jobpost_id.group(0) if jobpost_id else '',
+        "colleague_user_id": colleague_id or ''
     }
 
     return job_data
@@ -385,22 +385,22 @@ def parse_generic_job(job_url, session_req, base_url, source_name):
         colleague_id = m.group(0) if m else profile_link['href']
 
     job_data = {
-        "Company": company or '',
-        "Position": title or '',
-        "Phone Number": phone_match.group(0) if phone_match else '',
-        "Email": email_match.group(0) if email_match else '',
-        "Category [ in Jobsite ]": category,
-        "Posted On": posted_on,
-        "Data Scraped On": datetime.utcnow().strftime('%Y-%m-%d'),
-        "Location": location,
-        "Post Web Link": job_url,
-        "Job Description": desc,
-        "Source - Jobsite": source_name,
-        "Website": base_url,
-        "Salary": salary_match.group(0) if salary_match else '',
-        "Job Type": job_type_match.group(0).title() if job_type_match else '',
-        "JobPost Ad ID": jobpost_id.group(0) if jobpost_id else '',
-        "Colleague-User ID": colleague_id or ''
+        "company": company or '',
+        "position": title or '',
+        "phone_number": phone_match.group(0) if phone_match else '',
+        "email": email_match.group(0) if email_match else '',
+        "category": category,
+        "posting_date": posted_on,
+        "scraping_date": datetime.utcnow().strftime('%Y-%m-%d'),
+        "location": location,
+        "job_link": job_url,
+        "description": desc,
+        "source": source_name,
+        "website": base_url,
+        "salary": salary_match.group(0) if salary_match else '',
+        "job_type": job_type_match.group(0).title() if job_type_match else '',
+        "jobpost_ad_id": jobpost_id.group(0) if jobpost_id else '',
+        "colleague_user_id": colleague_id or ''
     }
 
     return job_data
@@ -409,22 +409,22 @@ def parse_generic_job(job_url, session_req, base_url, source_name):
 def generate_sample_jobs(source="KosovaJob", website="https://kosovajob.com"):
     """Fallback if scraping fails"""
     return [{
-        "Company": "Sample Corp",
-        "Position": "Software Engineer",
-        "Phone Number": "+383 44 123 456",
-        "Email": "info@sample.com",
-        "Category [ in Jobsite ]": "IT",
-        "Posted On": "2025-11-10",
-        "Data Scraped On": datetime.utcnow().strftime('%Y-%m-%d'),
-        "Location": "Prishtinë",
-        "Post Web Link": f"{website}/sample",
-        "Job Description": "Sample job description for testing purposes.",
-        "Source - Jobsite": source,
-        "Website": website,
-        "Salary": "1000 EUR",
-        "Job Type": "Full-time",
-        "JobPost Ad ID": "0001",
-        "Colleague-User ID": "U123"
+        "company": "Sample Corp",
+        "position": "Software Engineer",
+        "phone_number": "+383 44 123 456",
+        "email": "info@sample.com",
+        "category": "IT",
+        "posting_date": "2025-11-10",
+        "scraping_date": datetime.utcnow().strftime('%Y-%m-%d'),
+        "location": "Prishtinë",
+        "job_link": f"{website}/sample",
+        "description": "Sample job description for testing purposes.",
+        "source": source,
+        "website": website,
+        "salary": "1000 EUR",
+        "job_type": "Full-time",
+        "jobpost_ad_id": "0001",
+        "colleague_user_id": "U123"
     }]
 
 
@@ -461,8 +461,8 @@ def download_excel():
     headers = [
         "Company", "Position", "Phone Number", "Email", "Category",
         "Posted On", "Data Scraped On", "Location", "Post Web Link",
-        "Job Description", "Source - Jobsite", "Website", "Salary",
-        "Job Type", "JobPost Ad ID", "Colleague-User ID"
+        "Job Description", "Source", "Website", "Salary",
+        "Job Type", "JobPost Ad ID", "Colleague User ID"
     ]
 
     # Add headers to the worksheet
@@ -477,22 +477,22 @@ def download_excel():
     # Add job data
     for row, job in enumerate(sample_jobs, 2):
         job_data = [
-            job.get('Company', ''),
-            job.get('Position', ''),
-            job.get('Phone Number', ''),
-            job.get('Email', ''),
-            job.get('Category [ in Jobsite ]', ''),
-            job.get('Posted On', ''),
-            job.get('Data Scraped On', ''),
-            job.get('Location', ''),
-            job.get('Post Web Link', ''),
-            job.get('Job Description', ''),
-            job.get('Source - Jobsite', ''),
-            job.get('Website', ''),
-            job.get('Salary', ''),
-            job.get('Job Type', ''),
-            job.get('JobPost Ad ID', ''),
-            job.get('Colleague-User ID', '')
+            job.get('company', ''),
+            job.get('position', ''),
+            job.get('phone_number', ''),
+            job.get('email', ''),
+            job.get('category', ''),
+            job.get('posting_date', ''),
+            job.get('scraping_date', ''),
+            job.get('location', ''),
+            job.get('job_link', ''),
+            job.get('description', ''),
+            job.get('source', ''),
+            job.get('website', ''),
+            job.get('salary', ''),
+            job.get('job_type', ''),
+            job.get('jobpost_ad_id', ''),
+            job.get('colleague_user_id', '')
         ]
 
         for col, value in enumerate(job_data, 1):
