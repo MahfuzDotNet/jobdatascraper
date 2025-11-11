@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 
 const JOB_WEBSITES = [
@@ -38,7 +37,6 @@ export default function SelectUrl() {
   const {
     register,
     handleSubmit,
-    control,
     setValue,
     formState: { errors },
   } = useForm<ScrapeForm>({
@@ -50,7 +48,8 @@ export default function SelectUrl() {
     },
   });
 
-  const handleWebsiteChange = (value: string) => {
+  const handleWebsiteChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
     setSelectedWebsite(value);
     if (value === 'custom') {
       setShowCustomUrl(true);
@@ -95,28 +94,19 @@ export default function SelectUrl() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="website">Select Job Website</Label>
-                <Controller
-                  name="url_to_scrape"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      value={selectedWebsite}
-                      onValueChange={handleWebsiteChange}
-                      disabled={scrapeMutation.isPending}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a job website" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {JOB_WEBSITES.map((site) => (
-                          <SelectItem key={site.value} value={site.value}>
-                            {site.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
+                <select
+                  id="website"
+                  value={selectedWebsite}
+                  onChange={handleWebsiteChange}
+                  disabled={scrapeMutation.isPending}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {JOB_WEBSITES.map((site) => (
+                    <option key={site.value} value={site.value}>
+                      {site.label}
+                    </option>
+                  ))}
+                </select>
                 {errors.url_to_scrape && (
                   <p className="text-sm text-destructive">{errors.url_to_scrape.message}</p>
                 )}

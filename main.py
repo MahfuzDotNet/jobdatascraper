@@ -13,18 +13,18 @@ import logging
 app = Flask(__name__)
 app.secret_key = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
 
-# Configure CORS for cross-origin requests
+# Configure CORS for cross-origin requests - Allow all origins in development
 CORS(app, 
      supports_credentials=True,
-     origins=['http://localhost:5000', 'http://127.0.0.1:5000', 'https://*.replit.dev', 'https://*.repl.co'],
+     resources={r"/api/*": {"origins": "*"}},
      allow_headers=['Content-Type', 'Authorization'],
      expose_headers=['Content-Type'],
      methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
 
 # Configure session cookie settings for browser compatibility
-app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
-app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # Changed from None to Lax for better browser compatibility
+app.config['SESSION_COOKIE_SECURE'] = False  # False for development (HTTP), True for production (HTTPS)
+app.config['SESSION_COOKIE_HTTPONLY'] = True  # Keep HttpOnly for security
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # Lax for better cross-browser compatibility
 
 # Sample job data for demonstration
 sample_jobs = []
