@@ -13,11 +13,13 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5000,
     strictPort: true,
+    allowedHosts: 'all',
     proxy: {
       '/api': {
-        //target: 'http://localhost:8000',
-        target: 'https://jobdatascraperbackend.onrender.com',
+        target: 'http://localhost:8000',
         changeOrigin: true,
+        secure: false,
+        ws: true
       }
     }
   }

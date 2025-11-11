@@ -11,8 +11,20 @@ import os
 import logging
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
-CORS(app, supports_credentials=True)
+app.secret_key = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
+
+# Configure CORS for cross-origin requests
+CORS(app, 
+     supports_credentials=True,
+     origins=['http://localhost:5000', 'https://*.replit.dev', 'https://*.repl.co'],
+     allow_headers=['Content-Type', 'Authorization'],
+     expose_headers=['Content-Type'],
+     methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
+
+# Configure session cookie settings for browser compatibility
+app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # Changed from None to Lax for better browser compatibility
 
 # Sample job data for demonstration
 sample_jobs = []
@@ -84,8 +96,7 @@ from datetime import datetime, timedelta
 def scrape_website_content(url, max_pages=1):
     """
     Entry function called by your /api/scrape endpoint.
-    If the URL belongs to kosovajob.com, it calls the site-specific scraper.
-    Otherwise, it uses a basic fallback generic scraper.
+    Routes to the appropriate site-specific scraper based on domain.
     """
     domain = ''
     try:
@@ -95,6 +106,12 @@ def scrape_website_content(url, max_pages=1):
 
     if 'kosovajob' in domain:
         return scrape_kosovajob(url, max_pages=max_pages)
+    elif 'ofertapune' in domain:
+        return scrape_ofertapune(url, max_pages=max_pages)
+    elif 'telegrafi' in domain:
+        return scrape_telegrafi(url, max_pages=max_pages)
+    elif 'portalpune' in domain:
+        return scrape_portalpune(url, max_pages=max_pages)
     else:
         return generic_scrape_site(url, max_pages=max_pages)
 
@@ -215,7 +232,181 @@ def generic_scrape_site(url, max_pages=1):
     return generate_sample_jobs()
 
 
-def generate_sample_jobs():
+def scrape_ofertapune(base_url, max_pages=1):
+    """Scrape job listings from ofertapune.net"""
+    scraped_jobs = []
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    }
+    session_req = requests.Session()
+    session_req.headers.update(headers)
+
+    try:
+        for page in range(1, max_pages + 1):
+            page_url = base_url if page == 1 else f"{base_url}?page={page}"
+            resp = session_req.get(page_url, timeout=15)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.content, 'html.parser')
+
+            job_links = []
+            for a in soup.find_all('a', href=True):
+                href = a['href'].strip()
+                if '/pune/' in href or '/job/' in href or '/oferta/' in href:
+                    full = urljoin(page_url, href)
+                    if full not in job_links:
+                        job_links.append(full)
+
+            for job_link in job_links[:50]:
+                time.sleep(0.5 + random.random() * 0.5)
+                try:
+                    job = parse_generic_job(job_link, session_req, base_url, "Oferta Pune")
+                    if job:
+                        scraped_jobs.append(job)
+                except Exception as e:
+                    print(f"Failed to parse {job_link}: {e}")
+                    continue
+    except Exception as e:
+        print(f"Error in scrape_ofertapune: {e}")
+        return generate_sample_jobs("Oferta Pune", base_url)
+
+    return scraped_jobs if scraped_jobs else generate_sample_jobs("Oferta Pune", base_url)
+
+
+def scrape_telegrafi(base_url, max_pages=1):
+    """Scrape job listings from jobs.telegrafi.com"""
+    scraped_jobs = []
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    }
+    session_req = requests.Session()
+    session_req.headers.update(headers)
+
+    try:
+        for page in range(1, max_pages + 1):
+            page_url = base_url if page == 1 else f"{base_url}page/{page}/"
+            resp = session_req.get(page_url, timeout=15)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.content, 'html.parser')
+
+            job_links = []
+            for a in soup.find_all('a', href=True):
+                href = a['href'].strip()
+                if 'jobs.telegrafi' in href and ('/job/' in href or '/pune/' in href):
+                    full = urljoin(page_url, href)
+                    if full not in job_links:
+                        job_links.append(full)
+
+            for job_link in job_links[:50]:
+                time.sleep(0.5 + random.random() * 0.5)
+                try:
+                    job = parse_generic_job(job_link, session_req, base_url, "Telegrafi Jobs")
+                    if job:
+                        scraped_jobs.append(job)
+                except Exception as e:
+                    print(f"Failed to parse {job_link}: {e}")
+                    continue
+    except Exception as e:
+        print(f"Error in scrape_telegrafi: {e}")
+        return generate_sample_jobs("Telegrafi Jobs", base_url)
+
+    return scraped_jobs if scraped_jobs else generate_sample_jobs("Telegrafi Jobs", base_url)
+
+
+def scrape_portalpune(base_url, max_pages=1):
+    """Scrape job listings from portalpune.com"""
+    scraped_jobs = []
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    }
+    session_req = requests.Session()
+    session_req.headers.update(headers)
+
+    try:
+        for page in range(1, max_pages + 1):
+            page_url = base_url if page == 1 else f"{base_url}page/{page}/"
+            resp = session_req.get(page_url, timeout=15)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.content, 'html.parser')
+
+            job_links = []
+            for a in soup.find_all('a', href=True):
+                href = a['href'].strip()
+                if '/pune/' in href or '/job/' in href or '/vend-pune/' in href:
+                    full = urljoin(page_url, href)
+                    if full not in job_links:
+                        job_links.append(full)
+
+            for job_link in job_links[:50]:
+                time.sleep(0.5 + random.random() * 0.5)
+                try:
+                    job = parse_generic_job(job_link, session_req, base_url, "Portal Pune")
+                    if job:
+                        scraped_jobs.append(job)
+                except Exception as e:
+                    print(f"Failed to parse {job_link}: {e}")
+                    continue
+    except Exception as e:
+        print(f"Error in scrape_portalpune: {e}")
+        return generate_sample_jobs("Portal Pune", base_url)
+
+    return scraped_jobs if scraped_jobs else generate_sample_jobs("Portal Pune", base_url)
+
+
+def parse_generic_job(job_url, session_req, base_url, source_name):
+    """Generic parser for job detail pages"""
+    resp = session_req.get(job_url, timeout=15)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.content, 'html.parser')
+
+    def txt(sel):
+        return sel.get_text(strip=True, separator=' ') if sel else ''
+
+    title = txt(soup.select_one('h1, h2.job-title, .job-title, .entry-title, [class*="title"]'))
+    company = txt(soup.select_one('.company, .employer, .company-name, [class*="company"]'))
+    category = txt(soup.select_one('.category, .breadcrumb, [class*="category"]')) or 'General'
+    location = txt(soup.select_one('.location, .job-location, [class*="location"]')) or 'Kosovo'
+    posted_on = txt(soup.find('time')) or datetime.utcnow().strftime('%Y-%m-%d')
+
+    desc = txt(soup.select_one('.job-description, .description, .content, .entry-content, [class*="description"]'))
+    if not desc:
+        desc = soup.get_text(' ', strip=True)[:2000]
+
+    page_text = soup.get_text(' ', strip=True)
+    email_match = re.search(r'[\w\.-]+@[\w\.-]+\.\w{2,}', page_text)
+    phone_match = re.search(r'(\+?\d{2,4}[\s-]?)?(\(?\d{2,4}\)?[\s-]?\d{2,3}[\s-]?\d{2,4})', page_text)
+    salary_match = re.search(r'(\d{1,3}(?:[.,]\d{3})?\s*(?:EUR|€|\$|USD))', page_text, re.I)
+    job_type_match = re.search(r'(Full[-\s]*time|Part[-\s]*time|Intern|Contract|Freelance)', page_text, re.I)
+
+    jobpost_id = re.search(r'(\d{4,})', job_url)
+    colleague_id = None
+    profile_link = soup.find('a', href=re.compile(r'/user/|/profile/|/company/|/punedhenes/'))
+    if profile_link:
+        m = re.search(r'(\d{3,})', profile_link['href'])
+        colleague_id = m.group(0) if m else profile_link['href']
+
+    job_data = {
+        "Company": company or '',
+        "Position": title or '',
+        "Phone Number": phone_match.group(0) if phone_match else '',
+        "Email": email_match.group(0) if email_match else '',
+        "Category [ in Jobsite ]": category,
+        "Posted On": posted_on,
+        "Data Scraped On": datetime.utcnow().strftime('%Y-%m-%d'),
+        "Location": location,
+        "Post Web Link": job_url,
+        "Job Description": desc,
+        "Source - Jobsite": source_name,
+        "Website": base_url,
+        "Salary": salary_match.group(0) if salary_match else '',
+        "Job Type": job_type_match.group(0).title() if job_type_match else '',
+        "JobPost Ad ID": jobpost_id.group(0) if jobpost_id else '',
+        "Colleague-User ID": colleague_id or ''
+    }
+
+    return job_data
+
+
+def generate_sample_jobs(source="KosovaJob", website="https://kosovajob.com"):
     """Fallback if scraping fails"""
     return [{
         "Company": "Sample Corp",
@@ -224,12 +415,12 @@ def generate_sample_jobs():
         "Email": "info@sample.com",
         "Category [ in Jobsite ]": "IT",
         "Posted On": "2025-11-10",
-        "Data Scraped On": "2025-11-10",
+        "Data Scraped On": datetime.utcnow().strftime('%Y-%m-%d'),
         "Location": "Prishtinë",
-        "Post Web Link": "https://kosovajob.com/oferta/sample",
-        "Job Description": "Sample job description for testing.",
-        "Source - Jobsite": "KosovaJob",
-        "Website": "https://kosovajob.com",
+        "Post Web Link": f"{website}/sample",
+        "Job Description": "Sample job description for testing purposes.",
+        "Source - Jobsite": source,
+        "Website": website,
         "Salary": "1000 EUR",
         "Job Type": "Full-time",
         "JobPost Ad ID": "0001",
@@ -266,11 +457,12 @@ def download_excel():
     ws = wb.active
     ws.title = "Job Listings"
 
-    # Define headers
+    # Define headers matching all scraped fields
     headers = [
-        "Company", "Position", "Category", "Posting Date", "Location",
-        "Salary", "Job Type", "Phone Number", "Job Link", "Description",
-        "Website", "Job Scraping Date", "Source"
+        "Company", "Position", "Phone Number", "Email", "Category",
+        "Posted On", "Data Scraped On", "Location", "Post Web Link",
+        "Job Description", "Source - Jobsite", "Website", "Salary",
+        "Job Type", "JobPost Ad ID", "Colleague-User ID"
     ]
 
     # Add headers to the worksheet
@@ -285,19 +477,22 @@ def download_excel():
     # Add job data
     for row, job in enumerate(sample_jobs, 2):
         job_data = [
-            job.get('company', ''),
-            job.get('position', ''),
-            job.get('category', ''),
-            job.get('posting_date', ''),
-            job.get('location', ''),
-            job.get('salary', ''),
-            job.get('job_type', ''),
-            job.get('phone_number', ''),
-            job.get('job_link', ''),
-            job.get('description', ''),
-            job.get('website', ''),
-            job.get('scraping_date', ''),
-            job.get('source', '')
+            job.get('Company', ''),
+            job.get('Position', ''),
+            job.get('Phone Number', ''),
+            job.get('Email', ''),
+            job.get('Category [ in Jobsite ]', ''),
+            job.get('Posted On', ''),
+            job.get('Data Scraped On', ''),
+            job.get('Location', ''),
+            job.get('Post Web Link', ''),
+            job.get('Job Description', ''),
+            job.get('Source - Jobsite', ''),
+            job.get('Website', ''),
+            job.get('Salary', ''),
+            job.get('Job Type', ''),
+            job.get('JobPost Ad ID', ''),
+            job.get('Colleague-User ID', '')
         ]
 
         for col, value in enumerate(job_data, 1):

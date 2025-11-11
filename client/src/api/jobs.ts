@@ -3,17 +3,20 @@ import apiClient from './client';
 export interface Job {
   company: string;
   position: string;
+  phone_number: string;
+  email: string;
   category: string;
   posting_date: string;
+  scraping_date: string;
   location: string;
-  salary: string;
-  job_type: string;
-  phone_number: string;
   job_link: string;
   description: string;
-  website: string;
-  scraping_date: string;
   source: string;
+  website: string;
+  salary: string;
+  job_type: string;
+  jobpost_ad_id: string;
+  colleague_user_id: string;
 }
 
 export interface ScrapeRequest {

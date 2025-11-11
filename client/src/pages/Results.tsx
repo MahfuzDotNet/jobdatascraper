@@ -68,15 +68,15 @@ export default function Results() {
       >
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold">Job Listings</h1>
-            <p className="text-muted-foreground mt-1">
-              {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'} found
+            <h1 className="text-3xl font-bold">Data Scraping</h1>
+            <p className="text-lg font-semibold mt-1">
+              Jobs Position: {jobs.length}
             </p>
           </div>
           <div className="flex gap-2">
             {jobs.length > 0 && (
               <>
-                <Button onClick={handleDownload} variant="outline">
+                <Button onClick={handleDownload} className="bg-blue-600 hover:bg-blue-700">
                   <FileDown className="mr-2 h-4 w-4" />
                   Download Excel
                 </Button>
@@ -86,7 +86,7 @@ export default function Results() {
                   disabled={deleteMutation.isPending}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete All
+                  Delete All Jobs
                 </Button>
               </>
             )}
@@ -102,66 +102,81 @@ export default function Results() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4">
-            {jobs.map((job, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-              >
-                <Card>
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-xl">{job.position}</CardTitle>
-                        <CardDescription className="text-base mt-1">
-                          {job.company}
-                        </CardDescription>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse bg-white shadow-md rounded-lg overflow-hidden">
+              <thead className="bg-gray-800 text-white">
+                <tr>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Company</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Position</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Category</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Posting Date</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Location</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Salary</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Job Type</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Phone Number</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Job Link</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Description</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Website</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Job Scraping Date</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium">Source</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {jobs.map((job, index) => (
+                  <motion.tr
+                    key={index}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3, delay: index * 0.02 }}
+                    className="hover:bg-gray-50"
+                  >
+                    <td className="px-4 py-3 text-sm">{job.company || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm font-medium">{job.position || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.category || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.posting_date || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.location || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.salary || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.job_type || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.phone_number || 'Not provided'}</td>
+                    <td className="px-4 py-3 text-sm">
+                      {job.job_link ? (
+                        <a
+                          href={job.job_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline flex items-center gap-1"
+                        >
+                          View Job <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm max-w-xs">
+                      <div className="line-clamp-2" title={job.description}>
+                        {job.description ? job.description.substring(0, 100) + '...' : 'N/A'}
                       </div>
-                      <a
-                        href={job.job_link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary hover:underline flex items-center gap-1"
-                      >
-                        View Job <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid md:grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium">Location:</span> {job.location}
-                      </div>
-                      <div>
-                        <span className="font-medium">Salary:</span> {job.salary}
-                      </div>
-                      <div>
-                        <span className="font-medium">Job Type:</span> {job.job_type}
-                      </div>
-                      <div>
-                        <span className="font-medium">Posted:</span> {job.posting_date}
-                      </div>
-                      <div>
-                        <span className="font-medium">Category:</span> {job.category}
-                      </div>
-                      <div>
-                        <span className="font-medium">Phone:</span> {job.phone_number}
-                      </div>
-                    </div>
-                    {job.description && (
-                      <div className="mt-4 pt-4 border-t">
-                        <p className="text-sm text-muted-foreground">{job.description}</p>
-                      </div>
-                    )}
-                    <div className="mt-4 text-xs text-muted-foreground">
-                      Source: {job.source} | Scraped: {job.scraping_date}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {job.website ? (
+                        <a
+                          href={job.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline"
+                        >
+                          {new URL(job.website).hostname}
+                        </a>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm">{job.scraping_date || 'N/A'}</td>
+                    <td className="px-4 py-3 text-sm">{job.source || 'N/A'}</td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </motion.div>

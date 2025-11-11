@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
@@ -10,7 +10,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
+
+const JOB_WEBSITES = [
+  { value: 'http://www.kosovajob.com/', label: 'KosovaJob (www.kosovajob.com)' },
+  { value: 'https://ofertapune.net/', label: 'Oferta Pune (ofertapune.net)' },
+  { value: 'https://jobs.telegrafi.com/', label: 'Telegrafi Jobs (jobs.telegrafi.com)' },
+  { value: 'https://www.portalpune.com/', label: 'Portal Pune (www.portalpune.com)' },
+  { value: 'custom', label: 'Custom URL' },
+];
 
 const scrapeSchema = z.object({
   url_to_scrape: z.string().url('Please enter a valid URL'),
@@ -23,18 +32,34 @@ type ScrapeForm = z.infer<typeof scrapeSchema>;
 export default function SelectUrl() {
   const navigate = useNavigate();
   const [error, setError] = useState<string>('');
+  const [selectedWebsite, setSelectedWebsite] = useState<string>('http://www.kosovajob.com/');
+  const [showCustomUrl, setShowCustomUrl] = useState(false);
 
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors },
   } = useForm<ScrapeForm>({
     resolver: zodResolver(scrapeSchema),
     defaultValues: {
+      url_to_scrape: 'http://www.kosovajob.com/',
       max_pages: 1,
       category: 'General',
     },
   });
+
+  const handleWebsiteChange = (value: string) => {
+    setSelectedWebsite(value);
+    if (value === 'custom') {
+      setShowCustomUrl(true);
+      setValue('url_to_scrape', '');
+    } else {
+      setShowCustomUrl(false);
+      setValue('url_to_scrape', value);
+    }
+  };
 
   const scrapeMutation = useMutation({
     mutationFn: jobsAPI.scrapeJobs,
@@ -69,17 +94,48 @@ export default function SelectUrl() {
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="url">Website URL</Label>
-                <Input
-                  id="url"
-                  placeholder="https://example.com/jobs"
-                  {...register('url_to_scrape')}
-                  disabled={scrapeMutation.isPending}
+                <Label htmlFor="website">Select Job Website</Label>
+                <Controller
+                  name="url_to_scrape"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={selectedWebsite}
+                      onValueChange={handleWebsiteChange}
+                      disabled={scrapeMutation.isPending}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a job website" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {JOB_WEBSITES.map((site) => (
+                          <SelectItem key={site.value} value={site.value}>
+                            {site.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 />
                 {errors.url_to_scrape && (
                   <p className="text-sm text-destructive">{errors.url_to_scrape.message}</p>
                 )}
               </div>
+
+              {showCustomUrl && (
+                <div className="space-y-2">
+                  <Label htmlFor="custom_url">Custom URL</Label>
+                  <Input
+                    id="custom_url"
+                    placeholder="https://example.com/jobs"
+                    {...register('url_to_scrape')}
+                    disabled={scrapeMutation.isPending}
+                  />
+                  {errors.url_to_scrape && (
+                    <p className="text-sm text-destructive">{errors.url_to_scrape.message}</p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
