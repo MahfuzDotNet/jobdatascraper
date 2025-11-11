@@ -67,6 +67,12 @@ This is a Flask-based web application that allows users to scrape job listings f
 - `SECRET_KEY`: Flask session secret key (optional, defaults to dev key)
 
 ## Recent Changes
+- **2025-11-11**: Bug Fixes - React Hooks Error and Browser Compatibility
+  - **Fixed React hooks error**: Replaced @radix-ui/react-select with native HTML select element to eliminate "Invalid hook call" errors on scrape page
+  - **Improved browser compatibility**: Updated CORS configuration to support all browsers (Chrome, Edge, Firefox) with wildcard origins for development
+  - **Security maintained**: Restored HttpOnly cookies while keeping SameSite=Lax for cross-browser session persistence
+  - **Verified functionality**: Confirmed login and scraping work correctly across all supported browsers
+
 - **2025-11-11**: Major Feature Implementation - Multi-website Job Scraping System
   - **Fixed browser compatibility**: Updated CORS and session cookie settings to work across Chrome, Edge, and Firefox
   - **Added 4 job website scrapers**: Implemented specialized scrapers for:
