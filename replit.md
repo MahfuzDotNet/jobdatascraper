@@ -14,11 +14,17 @@ This is a Flask-based web application that allows users to scrape job listings f
 - **Package Manager**: UV
 
 ### Key Features
-1. **User Authentication**: Simple login system with hardcoded credentials
-2. **URL-based Scraping**: Enter any job listing URL to scrape data
-3. **Data Extraction**: Automatically extracts company, position, location, salary, and other job details
-4. **Excel Export**: Download scraped results as formatted Excel spreadsheets
-5. **In-memory Storage**: Scraped jobs are stored during the session
+1. **User Authentication**: Simple login system (works in Chrome, Edge, Firefox)
+2. **Multi-Website Support**: Dropdown selector for 4 major Kosovo job websites
+3. **Comprehensive Data Extraction**: Automatically extracts 16 job fields:
+   - Company, Position, Phone Number, Email, Category
+   - Posted On, Data Scraped On, Location, Post Web Link
+   - Job Description, Source, Website, Salary
+   - Job Type, JobPost Ad ID, Colleague-User ID
+4. **Excel Export**: Download scraped results with all 16 fields
+5. **Smart Scraping**: Only available data is collected, missing fields are ignored
+6. **Category Filtering**: Select job category during scraping
+7. **In-memory Storage**: Scraped jobs are stored during the session
 
 ### Project Structure
 ```
@@ -61,6 +67,22 @@ This is a Flask-based web application that allows users to scrape job listings f
 - `SECRET_KEY`: Flask session secret key (optional, defaults to dev key)
 
 ## Recent Changes
+- **2025-11-11**: Major Feature Implementation - Multi-website Job Scraping System
+  - **Fixed browser compatibility**: Updated CORS and session cookie settings to work across Chrome, Edge, and Firefox
+  - **Added 4 job website scrapers**: Implemented specialized scrapers for:
+    - KosovaJob (www.kosovajob.com)
+    - Oferta Pune (ofertapune.net)
+    - Telegrafi Jobs (jobs.telegrafi.com)
+    - Portal Pune (www.portalpune.com)
+  - **Enhanced data model**: Added all 16 required fields including email, jobpost_ad_id, colleague_user_id
+  - **Dropdown website selector**: Created user-friendly dropdown to choose from 4 predefined job websites or enter custom URL
+  - **Comprehensive table view**: Implemented full-width table displaying all 16 job fields
+  - **Updated Excel export**: Download now includes all 16 fields with proper headers
+  - **Fixed Vite proxy**: Changed from external Render URL to localhost:8000 for development
+  - **Data structure consistency**: Normalized backend scrapers to use camelCase keys matching frontend
+  - **Category filtering**: Implemented category selection in scraping form
+  - **Smart data extraction**: Only collects available data, missing fields are handled gracefully
+
 - **2025-10-27**: Replit environment setup completed
   - Fixed Tailwind CSS v4 configuration (added @tailwindcss/postcss package)
   - Created missing utils.ts file for UI components
